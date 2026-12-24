@@ -15,7 +15,7 @@ license: MIT
 compatibility: Rust 1.85+ (edition 2024), Cargo, and optionally Docker / Docker Compose
 metadata:
   author: Aryagorjipour
-  version: "1.0.0"
+  version: "1.0.1"
   framework: actix-web-4
   homepage: https://github.com/Aryagorjipour/actix-pro-skills
 ---

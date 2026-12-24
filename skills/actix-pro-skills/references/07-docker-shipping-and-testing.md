@@ -52,6 +52,7 @@ fn main() -> std::io::Result<()> {
 - Shared `x-logging` YAML anchor (`json-file`, `max-size: "10m"`, `max-file: "3"`).
 - Dedicated bridge network (`app_net`).
 - Bind host ports to `127.0.0.1:` with env overrides (`${APP_PORT:-8080}:8080`).
+- Disable anonymous Grafana admin access (`GF_AUTH_ANONYMOUS_ENABLED: "false"`), require env-provided secrets (`API_KEY`, `GRAFANA_ADMIN_PASSWORD`) with `:?` syntax, and keep `restart: "no"` in local templates (users may opt into a restart policy only on their own production host).
 - App & Collector hardening: `read_only: true`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `mem_limit`, `cpus`, plus `init: true`, `stop_grace_period: 20s`, and `tmpfs: [/tmp:rw,noexec,nosuid,size=64m]` (required for `actix-multipart` `TempFile`!).
 - **`libsql-server` healthcheck trap**: `ghcr.io/tursodatabase/libsql-server:latest` has **no `curl`/`wget`**, only `bash`! Use:
   ```yaml
@@ -68,10 +69,11 @@ fn main() -> std::io::Result<()> {
 - Cover: `/health` (and `/health/` `NormalizePath`), `X-Request-Id`/`X-Response-Time-Ms`/security/rate-limit headers, VIP guard, `url_for`, `Either`, cookies, JSON `404` & `405` (on `web::resource`), `400`/`401`/`404`/`409`/`500` masking, malformed JSON, `Path`/`Query`/`Json`/`Form`/`Bytes`/custom auth/encrypted `Session` persistence, full Tasks CRUD + validation, multipart upload + static/README files, Chunked/SSE/blocking primes, and `429` rate limit enforcement.
 
 ## 7. Live Docker End-to-End Verification Steps
-1. `docker compose up -d --build --remove-orphans`
-2. `docker compose ps` -> verify `app`, `turso`, `dashboard` are `healthy` and `otel-collector` is `Up` (not restarting!).
+Ask the user for confirmation before starting containers, and pass required secrets (`API_KEY`, `GRAFANA_ADMIN_PASSWORD`) via `.env`.
+1. `docker compose up --build` (foreground — stop cleanly with `Ctrl+C` or `docker compose down`).
+2. In another shell, `docker compose ps` -> verify `app`, `turso`, `dashboard` are `healthy` and `otel-collector` is `Up` (not restarting!).
 3. `curl -i http://127.0.0.1:8080/health` -> verify `200 OK`, `"database": "ok"`, and `x-trace-id`.
 4. `POST` task -> `docker compose restart app` -> `GET` task (proves Turso volume persistence!) -> `PUT` -> `DELETE`.
 5. `POST /api/v1/files/upload` (proves `read_only: true` + `/tmp` `tmpfs` works for `TempFile`!).
 6. Check `docker logs --tail 25 actix-otel-collector` shows `Traces`, `Metrics`, and `Logs` exported with zero errors.
-7. Check Grafana (`http://127.0.0.1:3000/api/dashboards/uid/actix-web-overview` -> `200`), Prometheus PromQL (`http_server_request_count_total`, `db_client_operation_count_total`), Tempo (`/api/search?q={name="db.query"}` -> 2-span traces), and Loki (`{service_name="actix-hello-world"}`).
+7. Check Grafana (`http://127.0.0.1:3000/api/health` -> `200`, and log in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` to check `/api/dashboards/uid/actix-web-overview`), Prometheus PromQL (`http_server_request_count_total`, `db_client_operation_count_total`), Tempo (`/api/search?q={name="db.query"}` -> 2-span traces), and Loki (`{service_name="actix-hello-world"}`).

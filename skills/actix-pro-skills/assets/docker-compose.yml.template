@@ -37,15 +37,17 @@ services:
       retries: 10
       start_period: 5s
     logging: *default-logging
-    restart: unless-stopped
+    # Opt into a restart policy only on your own production host.
+    restart: "no"
 
   # 2. Observability backend + simple Grafana dashboard (Grafana + Tempo + Prometheus + Loki)
   dashboard:
     image: grafana/otel-lgtm:latest
     container_name: actix-observability-dashboard
     environment:
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/custom/actix-overview.json
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
@@ -64,7 +66,8 @@ services:
       retries: 10
       start_period: 20s
     logging: *default-logging
-    restart: unless-stopped
+    # Opt into a restart policy only on your own production host.
+    restart: "no"
 
   # 3. Lean OpenTelemetry Collector Core (receives OTLP gRPC/HTTP -> batches -> forwards to LGTM)
   otel-collector:
@@ -89,7 +92,8 @@ services:
       dashboard:
         condition: service_healthy
     logging: *default-logging
-    restart: unless-stopped
+    # Opt into a restart policy only on your own production host.
+    restart: "no"
 
   # 4. Our hardened, distroless Actix Web 4 application
   app:
@@ -114,7 +118,7 @@ services:
       DEPLOYMENT_ENV: docker
       COOKIE_SECURE: "false"
       ENABLE_COMPRESSION: "true"
-      API_KEY: ${API_KEY:-super-secret-demo-key}
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
       DATABASE_URL: http://turso:8080
       OTEL_ENABLED: "true"
       OTEL_SERVICE_NAME: actix-hello-world
@@ -132,7 +136,8 @@ services:
       otel-collector:
         condition: service_started
     logging: *default-logging
-    restart: unless-stopped
+    # Opt into a restart policy only on your own production host.
+    restart: "no"
 
 networks:
   app_net:
