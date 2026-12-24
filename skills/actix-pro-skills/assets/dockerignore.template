@@ -1,0 +1,8 @@
+# Deny-all whitelist: keeps build context tiny (<150 KB) and prevents leaking
+# secrets (.env), build artifacts (target/), local DBs, docs, tests, or Git history.
+*
+!Cargo.toml
+!Cargo.lock
+!src/**
+!static/**
+!README.md

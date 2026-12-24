@@ -1,0 +1,57 @@
+# syntax=docker/dockerfile:1
+# Tiny, hardened multi-stage Dockerfile for Actix Web 4 + Turso/libSQL + OpenTelemetry
+
+# ---------- Stage 1: Build optimized release binary ----------
+FROM rust:1-slim-bookworm AS builder
+
+WORKDIR /usr/src/app
+
+# Native build deps required by libsql-ffi (bindgen -> libclang) / aws-lc-sys / ring / zstd-sys
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    cmake \
+    libclang-dev \
+    pkg-config \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cache dependency compilation separately from app source edits (with BuildKit cargo caches)
+COPY Cargo.toml Cargo.lock ./
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    mkdir -p src && \
+    echo "fn main() {}" > src/main.rs && \
+    echo "" > src/lib.rs && \
+    cargo build --release --locked && \
+    rm -rf src
+
+# Build the real library & stripped release binary
+COPY src ./src
+COPY static ./static
+COPY README.md ./README.md
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    touch src/main.rs src/lib.rs && \
+    cargo build --release --locked
+
+# ---------- Stage 2: Minimal distroless runtime (~22 MB base, zero shell, nonroot) ----------
+FROM gcr.io/distroless/cc-debian12:nonroot AS runtime
+
+WORKDIR /app
+
+COPY --from=builder --chown=nonroot:nonroot /usr/src/app/target/release/actix-hello-world /app/actix-hello-world
+COPY --from=builder --chown=nonroot:nonroot /usr/src/app/static /app/static
+COPY --from=builder --chown=nonroot:nonroot /usr/src/app/README.md /app/README.md
+
+ENV HOST=0.0.0.0 \
+    PORT=8080 \
+    RUST_LOG=info,actix_web=info
+
+EXPOSE 8080
+
+# Uses the binary's built-in pure-std HTTP probe (no curl, wget, or shell required!)
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
+    CMD ["/app/actix-hello-world", "--healthcheck"]
+
+ENTRYPOINT ["/app/actix-hello-world"]
