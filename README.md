@@ -62,7 +62,7 @@ actix-pro-skills/
 bash skills/actix-pro-skills/scripts/verify_actix_project.sh /path/to/your-actix-project
 ```
 
-The script is read-only/local (no network calls, no destructive edits). It checks `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `docker compose config -q`, `.dockerignore` deny-all hygiene, and flags `std::env::set_var` in tests.
+The script is read-only/local (no network calls, no destructive edits). It checks `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, flags `std::env::set_var` in tests, flags direct `libsql` crate usage outside `src/db/`, `.dockerignore` deny-all hygiene, and `docker compose config -q`.
 
 ## License
 

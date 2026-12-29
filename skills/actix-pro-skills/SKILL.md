@@ -149,4 +149,4 @@ After implementing or editing an Actix Web project, run:
 bash ./scripts/verify_actix_project.sh /path/to/project
 ```
 
-The script checks formatting (`cargo fmt --check`), strict lints (`cargo clippy --all-targets -- -D warnings`), all tests (`cargo test`), Compose validity (`docker compose config -q` when present), deny-all `.dockerignore`, and flags unsafe `std::env::set_var` calls in tests. For Dockerized apps with observability, also perform the live end-to-end checks in [references/07-docker-shipping-and-testing.md](./references/07-docker-shipping-and-testing.md).
+The script checks formatting (`cargo fmt --check`), strict lints (`cargo clippy --all-targets -- -D warnings`), all tests (`cargo test`), flags unsafe `std::env::set_var` calls in tests, flags direct `libsql` crate usage outside `src/db/`, deny-all `.dockerignore`, and Compose validity (`docker compose config -q` when present). For Dockerized apps with observability, also perform the live end-to-end checks in [references/07-docker-shipping-and-testing.md](./references/07-docker-shipping-and-testing.md).
