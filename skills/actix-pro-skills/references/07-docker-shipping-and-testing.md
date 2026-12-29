@@ -39,11 +39,11 @@ fn main() -> std::io::Result<()> {
 ```
 
 ## 4. Multi-Stage Distroless `Dockerfile` (217 MB -> 64.9 MB)
-- **Builder (`rust:1-slim-bookworm`)**:
+- **Builder (`rust:1-slim-trixie`)**:
   - Install `build-essential clang cmake libclang-dev pkg-config ca-certificates` (`libsql-ffi` uses `bindgen` -> needs `libclang-dev`!).
   - Use BuildKit cache mounts (`--mount=type=cache,target=/usr/local/cargo/registry` and `.../git`) with a dummy `Cargo.toml`/`Cargo.lock` build layer for fast cached rebuilds.
-- **Runtime (`gcr.io/distroless/cc-debian12:nonroot`)**:
-  - Use **`cc-debian12`**, NOT `static-debian12` (glibc dynamically linked Rust binaries need `libc`/`libgcc_s`/`libm`!).
+- **Runtime (`gcr.io/distroless/cc-debian13:nonroot`)**:
+  - Use **`cc-debian13`**, NOT `static-debian13` (glibc dynamically linked Rust binaries need `libc`/`libgcc_s`/`libm`!).
   - Copy binary, `static/`, and `README.md` with `--chown=nonroot:nonroot`.
   - Use JSON exec form: `HEALTHCHECK ... CMD ["/app/actix-hello-world", "--healthcheck"]` and `ENTRYPOINT ["/app/actix-hello-world"]`.
   - Never use shell form in `ENTRYPOINT`/`CMD` — distroless has no `/bin/sh`.

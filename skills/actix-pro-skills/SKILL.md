@@ -96,7 +96,7 @@ my-actix-app/
 6. **Centralize errors everywhere**: Pair `thiserror` + `ResponseError` with custom `JsonConfig`/`QueryConfig`/`PathConfig` handlers, `ErrorHandlers` (for `405` on `web::resource`), and `.default_service` (for JSON `404`). Mask internal details on `5xx` responses; log full details only to server logs/OTel.
 7. **Rust 2024 test safety**: Never call `std::env::set_var` in tests (`unsafe` in edition 2024). Use `AppConfig::for_testing()` and isolated `:memory:` databases.
 8. **Prevent OpenTelemetry feedback loops and lost data**: Filter `opentelemetry*`, `hyper*`, `reqwest*`, `h2*`, `rustls*`, `tonic*` out of both the OTel log bridge and trace layer, attach an `EnvFilter` to the trace layer, use `reqwest-blocking-client` with `PeriodicReader`, and flush `TelemetryGuard::shutdown()` **after** `server.await`.
-9. **Ship distroless, tiny, and hardened**: Use a deny-all `.dockerignore`, `[profile.release]` (`lto = "thin"`, `strip = "symbols"`, `panic = "abort"`), a built-in pure-`std` `--healthcheck` flag, `gcr.io/distroless/cc-debian12:nonroot`, `read_only: true`, `tmpfs: /tmp`, `cap_drop: [ALL]`, `no-new-privileges:true`, and localhost port bindings in Compose.
+9. **Ship distroless, tiny, and hardened**: Use a deny-all `.dockerignore`, `[profile.release]` (`lto = "thin"`, `strip = "symbols"`, `panic = "abort"`), a built-in pure-`std` `--healthcheck` flag, `gcr.io/distroless/cc-debian13:nonroot`, `read_only: true`, `tmpfs: /tmp`, `cap_drop: [ALL]`, `no-new-privileges:true`, and localhost port bindings in Compose.
 
 ---
 

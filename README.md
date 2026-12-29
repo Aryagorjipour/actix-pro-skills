@@ -24,7 +24,7 @@ Works with agents supporting the open Agent Skills format (Antigravity, Claude C
 - **Protocols & Real-Time:** HTTP/1.1, HTTP/2 + TLS (`rustls`), Chunked Transfer Encoding, Server-Sent Events (`actix-sse`), WebSockets (`actix-ws`) with heartbeats and graceful close, cookies vs encrypted sessions.
 - **Opaque Database Abstraction:** strict visibility boundary (`src/db/mod.rs` exposes only traits + opaque `Database`; concrete **Turso / libSQL** backend stays private in `mod turso;`) with migrations, parameterized SQL, child tracing spans, DB metrics, live `/health` ping, and SQLx/Diesel swap guide.
 - **Full OpenTelemetry Pipeline:** compatible `opentelemetry 0.33` + `tracing-opentelemetry 0.34` + `tracing-actix-web 0.7` (`opentelemetry_0_33`) exporting traces, metrics, and logs to a lean Core OTel Collector and provisioned Grafana LGTM dashboard.
-- **Hardened Distroless Docker & Testing:** deny-all `.dockerignore`, `[profile.release]` tuning, pure-`std` `--healthcheck`, `gcr.io/distroless/cc-debian12:nonroot`, hardened `docker-compose.yml`, and socket-free `actix_web::test` suites.
+- **Hardened Distroless Docker & Testing:** deny-all `.dockerignore`, `[profile.release]` tuning, pure-`std` `--healthcheck`, `gcr.io/distroless/cc-debian13:nonroot`, hardened `docker-compose.yml`, and socket-free `actix_web::test` suites.
 - **ELI10 Teaching Mode:** clear analogies and Mermaid diagrams for onboarding beginners and teams.
 
 ## Repository Layout
